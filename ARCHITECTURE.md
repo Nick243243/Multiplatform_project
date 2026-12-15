@@ -21,7 +21,7 @@ Select the Phase 1 storage mechanism against the supported platforms and restart
 | Decision or risk | Assessment | Verification |
 | --- | --- | --- |
 | Phase 2 backend | The backend authenticates users and manages friend connections and leaderboard XP. The backend and sign-in technology are open decisions. | Sign in with two test accounts, connect them, and compare the XP shown on each device. |
-| `ChangeNotifier` exposed through `Provider` | One app-wide owner gives every tab a consistent view of the active session, history, and XP. Confine countdown-driven rebuilds to widgets that display time. | Switch tabs during a session after the lifecycle rules are defined. Check state continuity and that tick updates stay local to the timer UI. |
+| Riverpod providers (see [ADR 002](_documentation/decision_records/002_riverpod_and_go_router.md)) | Shared state lives in `Notifier` providers in `lib/state/`, behind repositories in `lib/data/`. One owner gives every tab a consistent view of the active session, history and XP. Confine countdown-driven rebuilds to widgets that display time. | Switch tabs during a session after the lifecycle rules are defined. Check state continuity and that tick updates stay local to the timer UI. |
 | Timer lifecycle | Mobile callbacks may be suspended while the app is inactive. Use a deadline to render remaining time and apply the team’s focus rules when lifecycle events arrive. | For each target, check tab switches, backgrounding, lock, and termination after expected outcomes are agreed. |
 | One saved outcome per session | Completion and cancellation can race. Finalize through one state transition and store the XP award on the corresponding result. | Test competing completion and cancellation events, then retry a failed write with the same session ID. |
 | Phase 1 persistence | Isolate device storage behind the data layer and use a stable ID for each session. | Relaunch to check personal records. See [ADR 001](_documentation/decision_records/001_persistence_and_xp_sync.md). |
@@ -30,22 +30,23 @@ Select the Phase 1 storage mechanism against the supported platforms and restart
 ## Structure
 
 ```text
-Flutter screens and reusable widgets
+Flutter screens and reusable widgets   (go_router: lib/router.dart)
                  |
-       ChangeNotifier (Provider)
+   Riverpod providers in lib/state/
            /             \
-Models and rules       Data layer
+Models and rules      Repositories in lib/data/
                      /           \
       Phase 1 device storage   Phase 2 backend for
                                identity, friends, and XP
 ```
 
-- `lib/main.dart` starts the app and makes shared state available across its main destinations.
+- `lib/main.dart` starts the app inside a `ProviderScope` and uses the router.
+- `lib/router.dart` declares all routes with go_router, including the not-found view.
 - `lib/screens/` contains the main screens and the New Quest form.
 - `lib/widgets/` contains reusable UI that receives data and emits callbacks.
-- `lib/state/` owns quests, the active session, history, and progression. Phase 2 adds Friends view state.
+- `lib/state/` holds Riverpod providers that own quests, the active session, history, and progression. Phase 2 adds Friends state.
 - `lib/models/` defines quests and session results and holds pure XP and level functions. Phase 2 adds friend connections and leaderboard entries.
-- `lib/data/` loads and saves study records. Phase 2 adds backend operations for identity, friend connections, and shared XP.
+- `lib/data/` holds one repository per kind of data (quests, session results). Methods return Futures. It loads and saves study records. Phase 2 adds backend operations for identity, friend connections, and shared XP.
 
 ## Screens and navigation
 
@@ -57,7 +58,41 @@ Models and rules       Data layer
 | Profile & Stats | Show level, total XP, progress toward the next level, streak, badges, weekly study time by subject, and newest-first history. |
 | Friends (Phase 2) | Add friends, see existing connections, and compare XP on the friends leaderboard. Show loading, empty, and connection-error states. |
 
-Quests, Focus Timer, and Profile & Stats are bottom-navigation destinations. New Quest opens from Quests. The entry point for Friends is a navigation design decision. The [product record](_documentation/project_documentation/product_development_record.md#3-use-cases-and-user-journeys) traces the tasks students perform across these screens.
+Quests, Focus Timer, and Profile & Stats are bottom-navigation destinations, built with a go_router shell route. New Quest opens from Quests. The entry point for Friends is a navigation design decision. The [product record](_documentation/project_documentation/product_development_record.md#3-use-cases-and-user-journeys) traces the tasks students perform across these screens.
+
+## Layers
+
+Dependencies point down only.
+
+| Layer | Folder | Contains | May depend on |
+|---|---|---|---|
+| Screens | `lib/screens/` | Screens and their local UI state (form fields, controllers) | state, widgets, models |
+| State | `lib/state/` | Riverpod providers for shared and asynchronous state | models, data |
+| Widgets | `lib/widgets/` | Reusable UI | models |
+| Models | `lib/models/` | Pure Dart data and logic, no Flutter imports | nothing from Flutter |
+| Data | `lib/data/` | Repositories, local storage, Phase 2 API client | models |
+
+## Routes
+
+Defined in `lib/router.dart` with go_router. Paths carry stable IDs and never whole objects. Screens do not import other screens.
+
+| Path | Screen |
+|---|---|
+| `/quests` | Quests (tab) |
+| `/quests/new` | New Quest |
+| `/timer` | Focus Timer (tab); the selected quest comes from state |
+| `/profile` | Profile & Stats (tab) |
+| any other path | Not-found view with a way back to `/quests` |
+
+Phase 2 adds Friends and sign-in routes.
+
+## Not yet built
+
+Everything below is planned and does not exist yet. For Sprint 2 the repositories keep data in memory.
+
+- SQLite device storage with a schema version and a tested migration (Sprint 3, planned in ADR 001)
+- Phase 2 backend, sign-in, Friends and leaderboard
+- Focus lifecycle rules (Q-01)
 
 ## Data and state
 

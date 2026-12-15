@@ -1,58 +1,86 @@
 # AGENTS.md
 
+Instructions for coding agents working in this project.
+
 ## Project
 
-FocusQuest is a Flutter study timer that turns focus sessions into quests and rewards completion with XP. Phase 1 covers the study flow and personal progress. Phase 2 adds friend connections and a shared XP leaderboard. Prefer simple Dart code that both teammates can read, review, and explain. Read the [product record](_documentation/project_documentation/product_development_record.md) and [ARCHITECTURE.md](ARCHITECTURE.md) before planning an implementation change.
+FocusQuest is a Flutter study timer that turns focus sessions into quests and rewards completion with XP. Phase 1 covers the study flow and personal progress. Phase 2 adds friend connections and a shared XP leaderboard. Prefer simple Dart code that both teammates can read, review, and explain.
+
+## Project knowledge (read before planning)
+
+- Product record: [_documentation/project_documentation/product_development_record.md](_documentation/project_documentation/product_development_record.md)
+- Architecture: [ARCHITECTURE.md](ARCHITECTURE.md)
+- Decisions: `_documentation/decision_records/` (never contradict an accepted one)
+- Acceptance criteria: [_documentation/project_documentation/acceptance_criteria.md](_documentation/project_documentation/acceptance_criteria.md)
+- Open questions: [_documentation/internal_notes/open_questions.md](_documentation/internal_notes/open_questions.md)
+- Notes and work log: [NOTES.md](NOTES.md) (read the latest entries)
+
+## Roles
+
+Specialist reviews use [_harness/roles/](_harness/roles/). The implementer edits only the files named in the task. A reviewer reads the diff and comments, and never edits.
 
 ## Commands
 
-Run these from the repository root as applicable to Flutter work.
+Run from the repository root.
 
 ```sh
 flutter pub get
+dart format --output=none --set-exit-if-changed .
 flutter analyze
 flutter test
 ```
 
-Run `flutter pub get` during setup or after dependency changes. Run `flutter analyze` and, once tests exist, `flutter test` before opening a pull request with Flutter changes. Report actual results and any checks that could not run.
+`flutter analyze` must report `No issues found!` and every test must pass. Report the actual output and any check that could not run.
 
-## Planned layout
+## Allowed packages
+
+`flutter_riverpod` (state) and `go_router` (navigation). SQLite (`sqflite`) is planned for Sprint 3 and is added in its own pull request, after ADR 001 is accepted. Anything else, such as a backend SDK, needs a decision record and team agreement before `pubspec.yaml` is edited.
+
+## Layout
 
 | Path | Responsibility |
 | --- | --- |
-| `lib/models/` | Quest and session records and pure progression rules |
-| `lib/data/` | Local persistence and data conversion, plus backend access in Phase 2 |
-| `lib/state/` | Quests, active session, history, and progression, plus Friends state in Phase 2 |
-| `lib/screens/` | Quests, New Quest, Focus Timer, and Profile & Stats, plus Friends in Phase 2 |
+| `lib/main.dart` | `ProviderScope` and the app widget |
+| `lib/router.dart` | All routes and the not-found view |
+| `lib/models/` | Quest and session records, pure progression rules. No Flutter imports |
+| `lib/data/` | One repository per kind of data. Methods return Futures |
+| `lib/state/` | Riverpod providers for shared state |
+| `lib/screens/` | Quests, New Quest, Focus Timer, Profile & Stats (Friends in Phase 2) |
 | `lib/widgets/` | Reusable UI such as quest cards and difficulty chips |
 | `test/` | Unit and widget tests |
 
 Check the current repository layout before naming files in a task plan.
 
-## Conventions
+## Code standards
 
-- Keep transient field values and controllers with the form. Expose app-wide state through the shared `ChangeNotifier` and `Provider`.
-- Keep XP calculations and session-result rules outside widget build methods.
-- Pass events from reusable stateless widgets through callbacks. Update shared collections through their state owner.
-- Dispose of form controllers, timer callbacks, and lifecycle observers through their owners.
+- Shared data lives in Riverpod providers declared by hand with `Notifier` (`AsyncNotifier` once data is loaded asynchronously). Do not use code generation.
+- Use `ref.watch` in `build` and `ref.read` in callbacks. Replace state, never mutate it in place. Never change a list you were given.
+- Form input and controllers stay local to their screen and are disposed there.
+- Route with go_router. Paths carry stable IDs. A screen never imports another screen.
+- No requests, writes, timers or XP calculations inside `build`.
+- Logic that depends on time takes the time as a parameter. Do not call `DateTime.now()` inside logic.
 - Use invented study records and test accounts in fixtures and demos. Keep quest details out of the friends leaderboard.
-- Keep Phase 1 tasks scoped to the study flow and personal progress. For Phase 2, enforce friendship visibility and shared XP integrity in the backend, and test account isolation and duplicate submissions.
+- Keep Phase 1 tasks scoped to the study flow. For Phase 2, enforce visibility and XP integrity on the backend, not only in the app.
+
+## Commit standards
+
+Conventional Commits (`feat:`, `fix:`, `test:`, `docs:`, `refactor:`), then a body with Story, Task and Done, then trailers `Refs:`, `Standards:`, `AI-Agent:` and `Reviewed-by:`.
 
 ## Git workflow
 
-- Start from a GitHub issue or task brief with written acceptance criteria and a list of files in scope.
-- Use a task branch for implementation work. Track issues through Backlog, Sprint Backlog, In Progress, In Review, and Done.
-- The author reviews the full diff before opening a pull request. The other teammate reviews it before merging into protected `main`. This describes the team workflow.
+- Start from a GitHub issue with written acceptance criteria and a list of files in scope.
+- Use a task branch. Track issues through Backlog, Sprint Backlog, In Progress, In Review, and Done.
+- The author reviews the full diff before opening a pull request. The other teammate reviews it before merging into protected `main`.
+- Update `AGENTS.md`, `ARCHITECTURE.md`, decision records and `NOTES.md` in the same pull request as the code.
 - The team handles commits, pushes, and pull requests unless the task delegates those actions.
 
 ## Boundaries
 
-- Keep edits within the task’s file list. Flag any additional files and explain the dependency.
-- Follow approved choices for dependencies, state management, and storage. Bring proposed dependencies to the team before editing `pubspec.yaml`.
-- Preserve acceptance coverage. If a requirement changes, update the corresponding test and record the reason.
-- Check [open questions](_documentation/internal_notes/open_questions.md) when implementation depends on an unresolved product rule.
-- Use [_harness/roles/](_harness/roles/) for specialist reviews. The role guides inherit these instructions and the scope of the current task.
+- Keep edits within the task's file list. Flag any additional files and explain the dependency.
+- Do not delete or weaken tests to make them pass. If a requirement changes, update the test and record the reason.
+- Check the open questions before implementing an unresolved product rule.
+- Never add secrets or real personal data.
 
 ## Completion report
 
-List the files changed, acceptance criteria addressed, checks actually run and their results, and behavior still awaiting verification.
+List the files changed, acceptance criteria addressed, checks actually run and their results, behavior not verified, and the documentation that needs updating.

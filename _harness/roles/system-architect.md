@@ -45,7 +45,7 @@ Inspect actual models, dependencies, configuration, and tests before claiming a 
 
 ## Phase 1 persistence and recovery
 
-- Compare the proposed SQLite and SharedPreferences snapshot options from ADR 001. Examine target compatibility, write atomicity, durability, and how either approach handles schema evolution and recovery.
+- Validate the SQLite working choice in ADR 001 against agreed target compatibility, write atomicity, durability, schema evolution, and recovery. Keep the ADR proposed until both teammates agree.
 - Trace a session from Start through completion or Give Up to the durable result and restored profile. Use a stable session ID. Preserve the title and subject used for that session in private history when applicable.
 - Identify the point at which a result is final. Consider overlapping timer and cancellation events, a write that fails before saving, and a write that succeeds before returning an error.
 - Store a result and its XP as one logical outcome. Retries use the same ID and outcome. Derive the displayed total from persisted awards or justify another way to keep the two consistent.
@@ -55,7 +55,7 @@ Inspect actual models, dependencies, configuration, and tests before claiming a 
 
 ### Identity and access
 
-- Compare managed authentication and data storage with a small custom API using agreed target support, ownership, costs, and the ability to enforce access rules. Leave provider selection proposed until the team decides.
+- Verify the course API as the first backend candidate. If it is unavailable or cannot meet target support, ownership, and access-control requirements, compare managed authentication and data storage with a custom API. Keep the backend selection proposed until the team decides.
 - Resolve the calling account from verified identity. Apply friend visibility on each backend read. A student sees their own entry and entries for their current friends.
 - Represent a friendship once per pair. Handle duplicate actions and changes to the relationship according to the agreed discovery and approval rules. Include the effect on visibility when a friendship ends.
 - Return the fields the board needs, which are display identity and XP. Keep private quest text and session history out of shared responses and operational logs.

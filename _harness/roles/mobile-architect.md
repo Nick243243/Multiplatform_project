@@ -36,7 +36,7 @@ Check which phase the task belongs to, which devices and platform versions matte
 | Models and rules | Quest and session records, validation and XP rules that can run without rendering widgets |
 | Data layer | Loading and saving records, converting data, and calling the Phase 2 backend |
 
-- Use the existing Flutter conventions and reuse shared components. Follow the planned `ChangeNotifier` and `Provider` approach for cross-screen state where it fits the current code.
+- Use the existing Flutter conventions and reuse shared components. Follow ADR 002: use hand-written Riverpod providers for cross-screen state and go_router for navigation. ADR 002 remains proposed until both teammates agree.
 - Keep state in the smallest owner that needs it. Give each durable result one owner. Build widgets from current state and forward intents such as Save, Start, and Give Up to that owner.
 - Keep build methods free of timers, writes, XP calculations, and network operations. Model distinct states explicitly when a few booleans would allow contradictory outcomes.
 - Introduce an interface where a real I/O boundary or a focused test needs one, such as a clock or saved-session store. Keep wiring proportionate to the feature.
@@ -56,7 +56,7 @@ Check which phase the task belongs to, which devices and platform versions matte
 - Trace a valid save and invalid saves for an empty title and the 80-character boundary. Check pasted input and repeated Save taps.
 - Use the session deadline to determine the remaining time. A tick prompts a refresh. With controlled test time, verify what appears before the deadline, at zero, and after a late callback.
 - Trace Start, completion, and Give Up through the session owner. Check a repeated tap and a late callback against the active session ID. A session produces one history entry and one outcome. Give Up earns zero XP.
-- For switching tabs, backgrounding, locking the device, and process termination, use the agreed behavior in the issue or product record. If it is still open, show which state and test outcomes depend on the decision.
+- For switching tabs, backgrounding, locking the device, and process termination, use Q-01 in the open-questions document. The current proposal continues against a persisted deadline and reconciles on return; both teammates must confirm it before implementation.
 - When saving fails, show what the student can do next. If the data layer retries the outcome, make sure the UI reflects the same session and distinguishes pending state from a confirmed result.
 - On relaunch, check that saved quests, history, and personal XP agree. Confirm that empty history and failed loads have distinguishable states.
 

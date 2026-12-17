@@ -1,7 +1,9 @@
 # ADR 001 – Persistence and leaderboard XP synchronization
 
-**Status** — Proposed  
-**Decision owners** — FocusQuest team  
+**Status** — Proposed; SQLite is the working choice confirmed by Nicola on 2026-12-17, pending agreement by both teammates.
+
+**Decision owners** — FocusQuest team
+
 **Related questions** — [Q-05 and Q-08 through Q-12](../internal_notes/open_questions.md)
 
 ## Context
@@ -19,9 +21,9 @@ For Phase 2, compare managed authentication and data storage with a small custom
 
 ## Proposed decision
 
-For Phase 1, keep personal quests and study history on the device. Prefer SQLite if a compatible integration is available for every confirmed target. Otherwise, verify that the snapshot option meets the durability and retry requirements.
+For Phase 1, keep personal quests and study history on the device. The current working choice is SQLite, provided a compatible integration is available for every confirmed target. Do not add the package until the team accepts this ADR and confirms its targets. If compatibility fails, compare the snapshot option against the same durability and retry requirements.
 
-For Phase 2, keep the backend authoritative for shared friend connections and leaderboard awards. Store each qualifying award once per authenticated account and session ID. Choose the backend and sign-in approach after confirming target support, leaderboard rules, and whether Phase 1 XP can carry over. Limit backend session data to the fields needed to apply those rules. The board exposes display identity and XP to current friends.
+For online features, first verify whether the course API supports the required authentication, friend visibility, and trusted leaderboard award rules. The course API is the current first candidate, not a confirmed service. Keep the study flow usable without sign-in or a network. Keep the backend authoritative for shared friend connections and leaderboard awards. Store each qualifying award once per authenticated account and session ID. Confirm target support, leaderboard rules, and whether Phase 1 XP can carry over before selecting the service and sign-in approach. Limit backend data to the fields needed to apply those rules. The board exposes display identity and XP to current friends.
 
 ## Consequences
 

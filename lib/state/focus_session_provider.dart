@@ -3,12 +3,18 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/session_repository.dart';
+import '../data/friends_api.dart';
 import '../models/progression.dart';
 import '../models/quest.dart';
 import '../models/study_session.dart';
+import 'account_provider.dart';
 
 final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
-final sessionRepositoryProvider = Provider((ref) => SessionRepository());
+final sessionRepositoryProvider = Provider((ref) {
+  ref.watch(accountProvider);
+  final db = ref.watch(studyDatabaseProvider);
+  return db == null ? SessionRepository() : SqliteSessionRepository(db);
+});
 final focusSessionProvider =
     AsyncNotifierProvider<FocusSessions, FocusState>(FocusSessions.new);
 
@@ -35,7 +41,14 @@ class FocusSessions extends AsyncNotifier<FocusState> {
     final repository = ref.watch(sessionRepositoryProvider);
     final active = await repository.loadActive();
     final history = await repository.loadHistory();
-    if (active != null && ref.mounted) _schedule(active);
+    if (active != null &&
+        ref.mounted &&
+        repository == ref.read(sessionRepositoryProvider)) {
+      if (!ref.read(clockProvider)().isBefore(active.deadline)) {
+        return _persist(history, _completed(active));
+      }
+      _schedule(active);
+    }
     return FocusState(history, active: active);
   }
 
@@ -49,21 +62,43 @@ class FocusSessions extends AsyncNotifier<FocusState> {
   Future<void> start(Quest quest, DateTime now) async {
     final current = state.asData?.value;
     if (current == null || current.saving || current.active != null) return;
+    final account = ref.read(accountProvider);
+    final repository = ref.read(sessionRepositoryProvider);
+    final id = newRecordId();
+    state = AsyncData(FocusState(current.history, saving: true));
+    var ranked = false;
+    if (account != null) {
+      try {
+        ranked = await ref
+            .read(friendsApiProvider)
+            .registerTimer(account, id, quest);
+      } on ApiFailure catch (error) {
+        if (error.status == 401 && ref.mounted) {
+          ref.read(accountProvider.notifier).expire(account);
+          return;
+        }
+        // A network failure must never prevent personal study.
+      }
+      if (!ref.mounted || account != ref.read(accountProvider)) return;
+      now = ref.read(clockProvider)();
+    }
     final session = StudySession(
-        id: newRecordId(),
+        id: id,
+        ranked: ranked,
         quest: quest,
         startedAt: now,
         deadline: now.add(Duration(minutes: quest.minutes)));
-    state = AsyncData(FocusState(current.history, saving: true));
     try {
-      await ref.read(sessionRepositoryProvider).start(session);
+      await repository.start(session);
     } catch (_) {
-      if (ref.mounted) {
+      if (ref.mounted && repository == ref.read(sessionRepositoryProvider)) {
         state = AsyncData(FocusState(current.history, startFailed: true));
       }
       return;
     }
-    if (!ref.mounted) return;
+    if (!ref.mounted || repository != ref.read(sessionRepositoryProvider)) {
+      return;
+    }
     state = AsyncData(FocusState(current.history, active: session));
     _schedule(session);
   }
@@ -83,14 +118,21 @@ class FocusSessions extends AsyncNotifier<FocusState> {
       _schedule(session);
       return;
     }
-    final result = SessionResult(
-      session: session,
-      endedAt: finished ? session.deadline : now,
-      status: finished ? SessionStatus.completed : SessionStatus.failed,
-      xp: finished ? completionXp(session.quest) : 0,
-    );
+    final result = finished
+        ? _completed(session)
+        : SessionResult(
+            session: session,
+            endedAt: now,
+            status: SessionStatus.failed,
+            xp: 0);
     await _save(current.history, result);
   }
+
+  SessionResult _completed(StudySession session) => SessionResult(
+      session: session,
+      endedAt: session.deadline,
+      status: SessionStatus.completed,
+      xp: completionXp(session.quest));
 
   Future<void> retry() async {
     final current = state.asData?.value;
@@ -102,16 +144,22 @@ class FocusSessions extends AsyncNotifier<FocusState> {
     _deadlineTimer?.cancel();
     state =
         AsyncData(FocusState(history, active: result.session, saving: true));
+    final repository = ref.read(sessionRepositoryProvider);
+    final updated = await _persist(history, result);
+    if (ref.mounted && repository == ref.read(sessionRepositoryProvider)) {
+      state = AsyncData(updated);
+    }
+  }
+
+  Future<FocusState> _persist(
+      List<SessionResult> history, SessionResult result) async {
     try {
       final saved = await ref.read(sessionRepositoryProvider).finish(result);
-      if (ref.mounted) {
-        state = AsyncData(FocusState(List.unmodifiable([saved, ...history])));
-      }
+      final otherResults =
+          history.where((item) => item.session.id != saved.session.id);
+      return FocusState(List.unmodifiable([saved, ...otherResults]));
     } catch (_) {
-      if (ref.mounted) {
-        state = AsyncData(
-            FocusState(history, active: result.session, pending: result));
-      }
+      return FocusState(history, active: result.session, pending: result);
     }
   }
 }

@@ -1,9 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'data/local_database.dart';
 import 'router.dart';
+import 'state/account_provider.dart';
 
-void main() => runApp(const ProviderScope(child: FocusQuest()));
+void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  runApp(ProviderScope(overrides: [
+    databaseFactoryProvider
+        .overrideWithValue((path) => LocalDatabase(path: path)),
+  ], child: const FocusQuest()));
+}
 
 class FocusQuest extends ConsumerWidget {
   const FocusQuest({super.key});

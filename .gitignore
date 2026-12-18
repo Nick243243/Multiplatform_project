@@ -1,4 +1,5 @@
 # Miscellaneous
+/backend/*.db*
 *.class
 *.lock
 *.log

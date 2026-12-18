@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../models/quest.dart';
 import '../models/study_session.dart';
 import '../state/focus_session_provider.dart';
+import '../state/account_provider.dart';
 import '../state/quest_provider.dart';
 import '../state/selected_quest_provider.dart';
 import '../widgets/difficulty_chip.dart';
@@ -48,6 +49,7 @@ class FocusTimerScreen extends ConsumerWidget {
           final clock = ref.watch(clockProvider);
           final owner = ref.read(focusSessionProvider.notifier);
           final last = data.history.firstOrNull;
+          final signedIn = ref.watch(accountProvider) != null;
           return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -65,6 +67,12 @@ class FocusTimerScreen extends ConsumerWidget {
                       DifficultyChip(quest.difficulty)
                     ]),
                 const SizedBox(height: 24),
+                if (active != null && signedIn)
+                  Text(
+                      active.ranked
+                          ? 'Eligible for shared XP'
+                          : 'Personal XP only · Timer started without server confirmation',
+                      textAlign: TextAlign.center),
                 if (data.pending != null) ...[
                   const Text('Could not save your result.'),
                   FilledButton(

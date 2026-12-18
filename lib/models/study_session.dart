@@ -4,17 +4,20 @@ class StudySession {
   const StudySession(
       {required this.id,
       required this.quest,
+      this.ranked = false,
       required this.startedAt,
       required this.deadline});
 
   final String id;
   final Quest quest;
+  final bool ranked;
   final DateTime startedAt;
   final DateTime deadline;
 
   Map<String, Object> toJson() => {
         'id': id,
         'quest': quest.toJson(),
+        'ranked': ranked,
         'startedAt': startedAt.toUtc().toIso8601String(),
         'deadline': deadline.toUtc().toIso8601String(),
       };
@@ -22,6 +25,7 @@ class StudySession {
   factory StudySession.fromJson(Map<String, dynamic> json) => StudySession(
         id: json['id'] as String,
         quest: Quest.fromJson(json['quest'] as Map<String, dynamic>),
+        ranked: json['ranked'] as bool? ?? false,
         startedAt: DateTime.parse(json['startedAt'] as String),
         deadline: DateTime.parse(json['deadline'] as String),
       );

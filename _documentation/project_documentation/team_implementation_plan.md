@@ -15,6 +15,8 @@ Both teammates contribute real discovery feedback to the course proposal, agree 
 
 ## Starting point and decisions
 
+**Stage 1 update · 2026-12-18** — [Issue #8](https://github.com/Nick243243/Multiplatform_project/issues/8) adds persistent storage and quest management on top of [PR #7](https://github.com/Nick243243/Multiplatform_project/pull/7). ADR 002 and the personal storage portion of ADR 001 are accepted. Device verification is tracked in [NOTES.md](../../NOTES.md). The following table records the original decision sequence.
+
 At commit `a2c66eb` the Android, iOS and web runners exist. The Dart entry point, screens, repositories and nine test files contain TODOs. The first task is to get a running app. Keep the existing runners.
 
 | When | Decision to record | Owner |
@@ -86,7 +88,22 @@ After Q-05 and ADR 001 approval, add the approved storage integration in a dedic
 
 Give Nicola an invented completed and failed example with stable session IDs, outcomes, timings, difficulty, duration and expected personal XP. Agree which fields the server needs for validation. Keep titles, subjects and personal history private. Nicola owns the decision on eligibility with the team and the backend calculation of shared XP.
 
+#### Handoff examples for Nicola
+
+These are invented local results for 2026-12-14, in local time. Each row represents a different session.
+
+| Session ID | Start | Deadline | End | Difficulty | Minutes scheduled | Outcome | Personal XP |
+|---|---|---|---|---|---:|---|---:|
+| `demo-001` | 09:00 | 09:15 | 09:15 | Medium | 15 | Completed | 30 |
+| `demo-002` | 09:16 | 09:31 | 09:16:10 | Medium | 15 | Failed | 0 |
+
+From an empty profile the expected result is 30 XP, level 1, 70 XP to level 2, one day of streak, the first badge and 15 minutes credited to the first subject. The failed entry appears first. Reopening twice preserves those totals. Retry the first ID to check duplicate handling. Q-10 and Q-11 still govern whether and when these local outcomes can count toward shared XP.
+
+For the manual demo, open two 15-minute Medium quests. Start the first, reload during the countdown and return to the timer. Close the app and reopen after its original deadline. Start the second quest and tap Give Up. Check Profile against the examples, then edit or delete a quest and reopen twice. History should still show the original details. Use the same browser profile, host and port throughout. The automated test in [local_database_test.dart](../../test/data/local_database_test.dart) advances a controlled clock.
+
 ## Stage 2 · Nicola's delivery checklist
+
+The local implementation uses the [ADR 003](../decision_records/003_friends_api.md) rules. See the [two-account demo](../../README.md#try-the-two-account-demo) and [verification results](../../NOTES.md). The physical-device demo remains pending.
 
 | Points | Work | Evidence |
 |---:|---|---|
@@ -99,6 +116,6 @@ Give Nicola an invented completed and failed example with stable session IDs, ou
 
 ## Verification for both stages
 
-Run `flutter pub get` during setup and after dependency changes. Before review, run `dart format --output=none --set-exit-if-changed .`, `flutter analyze` and `flutter test`. Record results and any device checks still pending. The initial nine test files lack `main()`. Build their real tests alongside steps 3 and 4, run targeted tests during development and require the complete suite to pass before merging the first implementation batch. Keep all acceptance coverage.
+Run `flutter pub get` during setup and after dependency changes. Before review, run `dart format --output=none --set-exit-if-changed .`, `flutter analyze`, `flutter test` and `flutter test --platform chrome`. Record results and any device checks still pending.
 
 Use the [product record](product_development_record.md), [acceptance criteria](acceptance_criteria.md), [roadmap](initial_roadmap.md), [architecture](../../ARCHITECTURE.md), [open questions](../internal_notes/open_questions.md), [storage decision](../decision_records/001_persistence_and_xp_sync.md) and [state and routing decision](../decision_records/002_riverpod_and_go_router.md) when writing issues.

@@ -4,6 +4,8 @@
 
 **Decision owners** — FocusQuest team
 
+**Target review · 2026-12-18** — George selected Android, iOS and web. The [sqflite platform table](https://pub.dev/packages/sqflite) lists native Android and iOS support. Its [experimental web adapter](https://pub.dev/packages/sqflite_common_ffi_web) requires a WebAssembly binary and a worker and stores data in IndexedDB. Verify migrations, restart recovery and duplicate writes on each target before accepting this decision. The Stage 1 preview uses in-memory repositories.
+
 **Related questions** — [Q-05 and Q-08 through Q-12](../internal_notes/open_questions.md)
 
 ## Context

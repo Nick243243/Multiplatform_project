@@ -1,4 +1,15 @@
-// TODO: Define the asynchronous repository contract for loading, saving,
-// updating, and deleting quests.
-// Keep the storage technology behind this boundary so screens and providers
-// do not depend directly on SharedPreferences, SQLite, or a backend.
+import '../models/quest.dart';
+
+class QuestRepository {
+  final _quests = <String, Quest>{};
+
+  Future<List<Quest>> load() async => List.unmodifiable(_quests.values);
+
+  Future<void> save(Quest quest) async {
+    _quests[quest.id] = quest;
+  }
+
+  Future<void> delete(String id) async {
+    _quests.remove(id);
+  }
+}

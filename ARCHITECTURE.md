@@ -2,7 +2,7 @@
 
 ## Context
 
-FocusQuest is a Flutter study timer. Phase 1 manages study sessions and personal progress on the device. Phase 2 adds a connected Friends area and a backend for user identities, friend connections, and the shared XP leaderboard. The current scaffold opens to a blank screen.
+FocusQuest is a Flutter study timer. The Stage 1 preview opens on Quests and keeps quests, sessions and personal progress in memory. A full app restart or browser refresh clears that data. Phase 2 adds a connected Friends area and a backend for user identities, friend connections, and the shared XP leaderboard.
 
 ## High-level assessment
 
@@ -16,13 +16,13 @@ FocusQuest is a Flutter study timer. Phase 1 manages study sessions and personal
 | Flutter app with a managed backend | A Phase 2 candidate if the service supports the target platforms, authentication, friend-only reads, and trusted one-time XP writes. Reduces infrastructure work but ties these operations to the selected service. |
 | Flutter app with a custom API and database | A Phase 2 candidate if the team needs more control over ranking or award rules. Adds API deployment, database operations, and maintenance. |
 
-The working choices are Riverpod/go_router and SQLite, pending agreement by both teammates in ADR 002 and ADR 001 respectively. Confirm SQLite compatibility on the agreed targets before adding its dependency. The course API is the first backend candidate, but its contract and availability must be verified before selection. See [ADR 001](_documentation/decision_records/001_persistence_and_xp_sync.md).
+The app uses Riverpod and go_router under [ADR 002](_documentation/decision_records/002_riverpod_and_go_router.md). SQLite awaits verification on Android, iOS and web. The course API is the first backend candidate. See [ADR 001](_documentation/decision_records/001_persistence_and_xp_sync.md).
 
 | Decision or risk | Assessment | Verification |
 | --- | --- | --- |
 | API and authentication | A working API connection and authentication flow are required by the course final gate. The course API is the first candidate; its contract and suitability are unverified. Login is for online features, not a prerequisite for the offline study flow. | Verify the course API contract, then sign in with two test accounts and check the agreed online flow. |
 | Riverpod providers (see [ADR 002](_documentation/decision_records/002_riverpod_and_go_router.md)) | Shared state lives in `Notifier` providers in `lib/state/`, behind repositories in `lib/data/`. One owner gives every tab a consistent view of the active session, history and XP. Confine countdown-driven rebuilds to widgets that display time. | Switch tabs during a session after the lifecycle rules are defined. Check state continuity and that tick updates stay local to the timer UI. |
-| Timer lifecycle | Working proposal: the session continues against a persisted deadline while the app is backgrounded or terminated. On return, resume if time remains or finalize once if the deadline passed. No background notification is promised. | After both teammates confirm Q-01, test tab changes, backgrounding, lock, process termination, and relaunch on each target. |
+| Timer lifecycle | The session continues against its original deadline. On return, resume if time remains or finalize once if the deadline passed. Relaunch recovery needs persistent storage. | Test tab changes, backgrounding, lock, process termination, and relaunch on each target. |
 | One saved outcome per session | Completion and cancellation can race. Finalize through one state transition and store the XP award on the corresponding result. | Test competing completion and cancellation events, then retry a failed write with the same session ID. |
 | Phase 1 persistence | Isolate device storage behind the data layer and use a stable ID for each session. | Relaunch to check personal records. See [ADR 001](_documentation/decision_records/001_persistence_and_xp_sync.md). |
 | Phase 2 synchronization and visibility | Use authenticated requests to synchronize eligible XP once per session. Return display identity and XP for the signed-in user and their current friends. | Retry a submission after a lost response. Check that an unconnected account is excluded and that responses omit private study records. |
@@ -93,7 +93,7 @@ Everything below is planned and does not exist yet. For Sprint 2 the repositorie
 - SQLite device storage with a schema version and a tested migration (working choice; target support and ADR 001 approval remain pending)
 - Backend API and authentication required by course final assessment; the course API remains unverified
 - Friends and leaderboard, including their access, synchronization, and retry rules
-- Exact timer lifecycle confirmation (Q-01), XP formula (Q-03), and progression rules (Q-04)
+- Timer recovery after process termination and team review of the working progression rules in Q-03 and Q-04
 
 ## Data and state
 
@@ -106,7 +106,7 @@ Everything below is planned and does not exist yet. For Sprint 2 the repositorie
 | Friend connection (Phase 2) | Two account IDs with one active connection per pair |
 | Leaderboard entry (Phase 2) | Display identity and XP for the chosen ranking period |
 
-Snapshot the quest details at session start so the history stays meaningful if a quest changes later. The form owns its fields and controllers. Shared state owns the active session across screens. The working Q-01 proposal is to preserve the deadline and reconcile the session on resume or relaunch; both teammates must confirm it.
+Snapshot the quest details at session start so the history stays meaningful if a quest changes later. The form owns its fields and controllers. Shared state owns the active session across screens. Q-01 requires preserving the deadline and reconciling the session on resume or relaunch.
 
 ## Timer and persistence
 
@@ -117,7 +117,7 @@ Snapshot the quest details at session start so the history stays meaningful if a
 5. Surface a save failure and retain the pending result and its session ID during retry. Retrying must yield the same stored result once, including when the first write succeeded but the caller received an error.
 6. On launch, restore quests and session results. Show newest-first history and derive progression with the agreed rules.
 
-The timer and lifecycle observers are disposed by their owners. Use the deadline rather than a tick count as the time source. The [open questions](_documentation/internal_notes/open_questions.md) track the proposed lifecycle and remaining product rules.
+The session provider owns a deadline timer, the countdown widget owns its display refresh, and the navigation shell reconciles the deadline on resume. Each owner disposes its own callbacks. The current repository supports restoring state within a running process. Durable recovery depends on ADR 001. See [open questions](_documentation/internal_notes/open_questions.md).
 
 ## Phase 2 friends and XP synchronization
 

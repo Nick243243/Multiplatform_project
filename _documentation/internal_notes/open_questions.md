@@ -1,6 +1,10 @@
 # FocusQuest Open Questions
 
-The choices below are working proposals confirmed by Nicola on 2026-12-17. They are not team decisions until both teammates agree. Keep the related ADRs proposed and do not add dependencies or implement unresolved behavior before the team confirms it.
+## Stage 1 decisions · 2026-12-18
+
+George approved Nicola's Riverpod and go_router proposal (ADR 002), SDK widget tests and the Q-01 deadline behavior, including relaunch and no notifications. Q-02 uses 15, 30 and 60 minutes. Q-05 targets Android, iOS and web. ADR 001 awaits a storage compatibility check and approval.
+
+George selected the following working rules for Nicola's review on this branch. For Q-03, Easy, Medium and Hard earn 1, 2 and 3 XP respectively per scheduled minute on completion. A failed session earns zero. For Q-04, level 1 begins at zero with 100 XP per level. Count completions only for weekly minutes, streaks and badges. Use local completion dates, Monday weeks, consecutive days and badges at 1, 5 and 10 completions.
 
 ## Working proposals
 
@@ -15,23 +19,23 @@ The choices below are working proposals confirmed by Nicola on 2026-12-17. They 
 
 ### Q-01: Session lifecycle
 
-**Working proposal:** Backgrounding, locking, or terminating the app does not pause a session. Persist its start time and deadline; reconcile it on resume/relaunch. An explicit **Give Up** fails the session with zero XP. Confirm this behavior with both teammates, including whether a notification is needed.
+**Agreed.** Continue against the original deadline during backgrounding, locking and termination. Reconcile on resume or relaunch without notifications. Give Up before the deadline fails the session with zero XP. Relaunch support depends on Q-05.
 
 ### Q-02: Quest durations
 
-The product record gives 15, 30, and 60 minutes as initial examples. Decide whether those are the complete Phase 1 choices or whether custom durations and limits are needed.
+The Stage 1 choices are 15, 30 and 60 minutes.
 
 ### Q-03: XP formula
 
-XP should depend on both duration and difficulty. Agree on the exact formula, rounding, and any limits before implementing rewards.
+Nicola to review the working rates above. A completed 30-minute quest awards 30, 60 or 90 XP respectively.
 
 ### Q-04: Progression and study totals
 
-Agree on XP thresholds per level, streak definition and calendar boundary, badge definitions, and how weekly study time is calculated (including failed sessions and the start of the week).
+Nicola to review the progression rules above. The current streak includes yesterday while today is still open. Completing a quest after midnight credits its minutes to the local completion date.
 
 ### Q-05: SQLite and supported targets
 
-SQLite is the current working choice. Confirm target platforms and verify a compatible integration and restart/recovery behavior before accepting ADR 001 or adding a package.
+Verify SQLite integration, migration and restart recovery on Android, iOS and web before accepting ADR 001 or adding a package.
 
 ## Phase 2 and course final requirement
 

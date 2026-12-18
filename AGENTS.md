@@ -34,7 +34,7 @@ flutter test
 
 ## Allowed packages
 
-`flutter_riverpod` (state) and `go_router` (navigation). SQLite (`sqflite`) is planned for Sprint 3 and is added in its own pull request, after ADR 001 is accepted. Anything else, such as a backend SDK, needs a decision record and team agreement before `pubspec.yaml` is edited.
+`flutter_riverpod` (state), `go_router` (navigation), `material_ui` (Material components) and the Flutter SDK's `flutter_test` (tests). SQLite (`sqflite`) is planned for Sprint 3 and is added in its own pull request, after ADR 001 is accepted. Anything else, such as a backend SDK, needs a decision record and team agreement before `pubspec.yaml` is edited.
 
 ## Layout
 

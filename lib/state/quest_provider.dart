@@ -1,4 +1,19 @@
-// TODO: Implement the shared quest state with a hand-declared Riverpod
-// Notifier or AsyncNotifier and the quest repository.
-// Replace collections when they change; never mutate a list in place.
-// Surface loading and storage errors to the UI.
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../data/quest_repository.dart';
+import '../models/quest.dart';
+
+final questRepositoryProvider = Provider((ref) => QuestRepository());
+final questProvider = AsyncNotifierProvider<Quests, List<Quest>>(Quests.new);
+
+class Quests extends AsyncNotifier<List<Quest>> {
+  @override
+  Future<List<Quest>> build() => ref.watch(questRepositoryProvider).load();
+
+  Future<void> save(Quest quest) async {
+    final repository = ref.read(questRepositoryProvider);
+    await repository.save(quest);
+    final quests = await repository.load();
+    if (ref.mounted) state = AsyncData(quests);
+  }
+}

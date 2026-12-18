@@ -1,6 +1,6 @@
 # ADR 002: Riverpod and go_router
 
-Status: Proposed (2026-12-15). Nicola confirmed this as the working choice on 2026-12-17; it becomes accepted when both teammates agree.
+Status: Accepted. Nicola confirmed Riverpod and go_router on 2026-12-17 and George approved both on 2026-12-18.
 
 ## Context
 The course asks teams to keep shared data in Riverpod providers behind a repository, to route with go_router using stable IDs and a not-found view, and to keep form input local. The earlier plan used ChangeNotifier and Provider.

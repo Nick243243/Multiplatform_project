@@ -34,7 +34,9 @@ flutter test
 
 ## Allowed packages
 
-`flutter_riverpod` (state), `go_router` (navigation), `material_ui` (Material components) and the Flutter SDK's `flutter_test` (tests). SQLite (`sqflite`) is planned for Sprint 3 and is added in its own pull request, after ADR 001 is accepted. Anything else, such as a backend SDK, needs a decision record and team agreement before `pubspec.yaml` is edited.
+ADR 003 approves `http` for the Friends API. The Node.js service uses built-in modules. Run `node --test backend/server.test.mjs` for backend changes.
+
+`flutter_riverpod` (state), `go_router` (navigation), `material_ui` (Material components) and the Flutter SDK's `flutter_test` (tests). ADR 001 approves `sqflite` on mobile, `sqflite_common_ffi_web` on web and `sqflite_common_ffi` for native tests. Anything else, such as a backend SDK, needs a decision record and team agreement before `pubspec.yaml` is edited.
 
 ## Layout
 

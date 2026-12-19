@@ -2,16 +2,16 @@
 
 ## Stage 1 decisions · 2026-12-18
 
-George approved Nicola's Riverpod and go_router proposal (ADR 002), SDK widget tests and the Q-01 deadline behavior, including relaunch and no notifications. Q-02 uses 15, 30 and 60 minutes. Q-05 targets Android, iOS and web. ADR 001 awaits a storage compatibility check and approval.
+George approved Nicola's Riverpod and go_router proposal (ADR 002), SDK widget tests and the Q-01 deadline behavior, including relaunch and no notifications. Q-02 uses 15, 30 and 60 minutes. Q-05 targets Android, iOS and web. George accepted the Stage 1 storage decision in ADR 001.
 
 George selected the following working rules for Nicola's review on this branch. For Q-03, Easy, Medium and Hard earn 1, 2 and 3 XP respectively per scheduled minute on completion. A failed session earns zero. For Q-04, level 1 begins at zero with 100 XP per level. Count completions only for weekly minutes, streaks and badges. Use local completion dates, Monday weeks, consecutive days and badges at 1, 5 and 10 completions.
 
 ## Working proposals
 
 - **Shared state and navigation:** Riverpod with `go_router`, as described in ADR 002.
-- **Personal storage:** SQLite, subject to target-platform compatibility and team approval in ADR 001.
+- **Personal storage:** SQLite under ADR 001.
 - **Offline use:** Creating quests, running sessions, and viewing personal progress must not require sign-in or a network connection.
-- **Online features:** Authentication and the course API are intended for Friends and the leaderboard. Check the course API contract first; its availability and suitability are not yet verified.
+- **Online features:** The course reference API covers authentication and moods. ADR 003 selects a local Node.js API for Friends and ranked sessions.
 - **Timer lifecycle:** A session continues against its saved deadline while the app is backgrounded or terminated. On return or relaunch, resume if time remains or finalize once if the deadline has passed. No background notification is promised.
 - **XP approach:** Successful-session XP depends on duration and difficulty. The exact formula and progression rules remain open.
 
@@ -35,9 +35,11 @@ Nicola to review the progression rules above. The current streak includes yester
 
 ### Q-05: SQLite and supported targets
 
-Verify SQLite integration, migration and restart recovery on Android, iOS and web before accepting ADR 001 or adding a package.
+**Accepted.** Use sqflite on Android and iOS, sqflite_common_ffi_web on web and sqflite_common_ffi for native tests. Record device results separately in [NOTES.md](../../NOTES.md).
 
 ## Phase 2 and course final requirement
+
+George approved the Stage 2 rules in [ADR 003](../decision_records/003_friends_api.md) on 2026-12-18. The questions below record the original scope. Account deletion and retention remain pre-launch decisions.
 
 The course grading guide requires a functional API connection and an authentication flow before final assessment. Keep the study flow usable offline and without an account; plan authentication and API use for online features.
 

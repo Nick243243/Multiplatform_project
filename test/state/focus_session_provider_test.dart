@@ -6,7 +6,7 @@ import 'package:multiplatform_project/models/quest.dart';
 import 'package:multiplatform_project/models/study_session.dart';
 import 'package:multiplatform_project/state/focus_session_provider.dart';
 
-class LostResponseRepository extends SessionRepository {
+class LostResponseRepository extends MemorySessionRepository {
   bool first = true;
 
   @override

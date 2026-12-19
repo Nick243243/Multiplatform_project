@@ -6,11 +6,13 @@ import '../models/quest.dart';
 class NewQuestScreen extends StatefulWidget {
   const NewQuestScreen(
       {super.key,
+      this.initial,
       required this.durations,
       required this.onSave,
       required this.onSaved});
 
   final List<int> durations;
+  final Quest? initial;
   final Future<void> Function(Quest) onSave;
   final VoidCallback onSaved;
 
@@ -20,11 +22,11 @@ class NewQuestScreen extends StatefulWidget {
 
 class _NewQuestScreenState extends State<NewQuestScreen> {
   final _form = GlobalKey<FormState>();
-  final _title = TextEditingController();
-  final _subject = TextEditingController();
-  final _id = newRecordId();
-  Difficulty _difficulty = Difficulty.easy;
-  late int _minutes = widget.durations.first;
+  late final _title = TextEditingController(text: widget.initial?.title);
+  late final _subject = TextEditingController(text: widget.initial?.subject);
+  late final _id = widget.initial?.id ?? newRecordId();
+  late Difficulty _difficulty = widget.initial?.difficulty ?? Difficulty.easy;
+  late int _minutes = widget.initial?.minutes ?? widget.durations.first;
   bool _saving = false;
   bool _saveFailed = false;
 
@@ -65,7 +67,8 @@ class _NewQuestScreenState extends State<NewQuestScreen> {
   Widget build(BuildContext context) {
     final heading = Theme.of(context).textTheme.titleMedium;
     return Scaffold(
-      appBar: AppBar(title: const Text('New Quest')),
+      appBar: AppBar(
+          title: Text(widget.initial == null ? 'New Quest' : 'Edit quest')),
       body: SafeArea(
         child: Align(
           alignment: Alignment.topCenter,

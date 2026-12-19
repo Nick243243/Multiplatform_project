@@ -4,10 +4,17 @@ import '../models/quest.dart';
 import 'difficulty_chip.dart';
 
 class QuestCard extends StatelessWidget {
-  const QuestCard({super.key, required this.quest, required this.onSelect});
+  const QuestCard(
+      {super.key,
+      required this.quest,
+      required this.onSelect,
+      required this.onEdit,
+      required this.onDelete});
 
   final Quest quest;
   final VoidCallback? onSelect;
+  final VoidCallback onEdit;
+  final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -39,7 +46,14 @@ class QuestCard extends StatelessWidget {
                         Text('${quest.minutes} min'),
                       ]),
                 ])),
-            if (onSelect != null) const Icon(Icons.chevron_right_rounded),
+            PopupMenuButton<String>(
+              tooltip: 'Manage ${quest.title}',
+              onSelected: (action) => action == 'edit' ? onEdit() : onDelete(),
+              itemBuilder: (context) => const [
+                PopupMenuItem(value: 'edit', child: Text('Edit')),
+                PopupMenuItem(value: 'delete', child: Text('Delete')),
+              ],
+            ),
           ]),
         ),
       ),

@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 
 import '../state/focus_session_provider.dart';
 import '../state/progression_provider.dart';
+import '../state/friends_provider.dart';
+import '../state/account_provider.dart';
 
 class MainNavigationShell extends ConsumerStatefulWidget {
   const MainNavigationShell(
@@ -18,17 +20,26 @@ class MainNavigationShell extends ConsumerStatefulWidget {
 }
 
 class _MainNavigationShellState extends ConsumerState<MainNavigationShell> {
-  static const paths = ['/quests', '/timer', '/profile'];
+  static const paths = ['/quests', '/timer', '/profile', '/friends'];
   late final AppLifecycleListener _lifecycle;
 
   @override
   void initState() {
     super.initState();
+    ref.listenManual(focusSessionProvider, (previous, next) {
+      final history = next.asData?.value.history;
+      if (history != null &&
+          history != previous?.asData?.value.history &&
+          ref.read(accountProvider) != null) {
+        ref.read(friendsProvider.notifier).refresh();
+      }
+    });
     _lifecycle = AppLifecycleListener(onResume: () {
       ref
           .read(focusSessionProvider.notifier)
           .reconcile(ref.read(clockProvider)());
       ref.invalidate(progressionProvider);
+      ref.read(friendsProvider.notifier).refresh();
     });
   }
 
@@ -87,6 +98,10 @@ class _MainNavigationShellState extends ConsumerState<MainNavigationShell> {
               icon: Icon(Icons.person_outline_rounded),
               selectedIcon: Icon(Icons.person_rounded),
               label: 'Profile'),
+          NavigationDestination(
+              icon: Icon(Icons.people_outline_rounded),
+              selectedIcon: Icon(Icons.people_rounded),
+              label: 'Friends'),
         ],
       ),
     );
